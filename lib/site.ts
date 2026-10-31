@@ -45,6 +45,9 @@ export const GUIDES_PUBLISHED = "2026-10-21";
  */
 export const CONTENT_UPDATED = "2026-10-23";
 
+/** When the /guides articles went up. CONTENT_UPDATED's rules apply if they are rewritten. */
+export const ARTICLES_PUBLISHED = "2026-10-31";
+
 /** The generated social card served from app/opengraph-image.tsx. */
 const OG_IMAGE = "/opengraph-image";
 

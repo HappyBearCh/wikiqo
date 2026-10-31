@@ -22,6 +22,9 @@ export default function Footer() {
           <Link href="/formats" className="underline hover:text-foreground">
             Citation formats
           </Link>
+          <Link href="/guides" className="underline hover:text-foreground">
+            Guides
+          </Link>
           <Link href="/about" className="underline hover:text-foreground">
             About
           </Link>

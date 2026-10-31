@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import CitationExample from "@/components/CitationExample";
 import CitationGenerator from "@/components/CitationGenerator";
+import { ARTICLES } from "@/lib/articles";
 import { GUIDES, getGuide, inName } from "@/lib/formats";
 import { sampleCitations } from "@/lib/sample";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
@@ -178,6 +179,21 @@ export default function Home() {
             );
           })}
         </div>
+      </section>
+
+      <section className="mx-auto mt-20 max-w-3xl" aria-labelledby="before">
+        <h2 id="before" className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">
+          Before you cite
+        </h2>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          {ARTICLES.map((a) => (
+            <li key={a.slug} className="flex">
+              <Link href={`/guides/${a.slug}`} className="card flex-1 p-4 font-semibold text-foreground no-underline">
+                {a.shortTitle}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="mx-auto mt-20 max-w-3xl" aria-labelledby="faq">

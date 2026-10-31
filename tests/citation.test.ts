@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { articleUrl, buildCitations, parseWikipediaLink, permanentUrl, type ArticleInfo } from "@/lib/citation";
+import { ARTICLES, getArticle } from "@/lib/articles";
 import { GUIDES, guideForCitation } from "@/lib/formats";
+import { sampleCitations } from "@/lib/sample";
 
 describe("parseWikipediaLink", () => {
   it.each([
@@ -143,5 +145,26 @@ describe("format guides", () => {
 
   it("has unique slugs", () => {
     expect(new Set(GUIDES.map((g) => g.slug)).size).toBe(GUIDES.length);
+  });
+});
+
+describe("articles", () => {
+  it("has unique slugs", () => {
+    expect(new Set(ARTICLES.map((a) => a.slug)).size).toBe(ARTICLES.length);
+  });
+
+  it("links only to articles that exist, and not to itself", () => {
+    for (const article of ARTICLES) {
+      for (const slug of article.related) {
+        expect(getArticle(slug), slug).toBeDefined();
+        expect(slug).not.toBe(article.slug);
+      }
+    }
+  });
+
+  it("gives the same APA in-text example as the generator", () => {
+    const article = getArticle("wikipedia-in-text-citation")!;
+    const apa = sampleCitations(["apa"])[0].citation;
+    expect(article.answer).toContain(apa.inText);
   });
 });

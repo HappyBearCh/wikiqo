@@ -28,6 +28,9 @@ export default function Header() {
           <Link href="/formats" className="text-sm font-medium text-foreground hover:text-accent">
             Formats
           </Link>
+          <Link href="/guides" className="text-sm font-medium text-foreground hover:text-accent">
+            Guides
+          </Link>
           <Link href="/about" className="text-sm font-medium text-foreground hover:text-accent">
             About
           </Link>

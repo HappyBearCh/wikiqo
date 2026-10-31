@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CitationExample from "@/components/CitationExample";
 import CitationGenerator from "@/components/CitationGenerator";
+import { ARTICLES } from "@/lib/articles";
 import { GUIDES, getGuide, inName, type FormatGuide } from "@/lib/formats";
 import { sampleCitations } from "@/lib/sample";
 import { CONTENT_UPDATED, GUIDES_PUBLISHED, OG_BASE, SITE_URL } from "@/lib/site";
@@ -203,6 +204,19 @@ export default async function FormatPage(props: PageProps<"/formats/[slug]">) {
               <li key={g.slug}>
                 <Link href={`/formats/${g.slug}`} className="chip">
                   {g.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Guides" className="mt-8">
+          <h2 className="eyebrow">Before you cite</h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {ARTICLES.map((a) => (
+              <li key={a.slug}>
+                <Link href={`/guides/${a.slug}`} className="chip">
+                  {a.shortTitle}
                 </Link>
               </li>
             ))}
