@@ -43,9 +43,9 @@ export const GUIDES_PUBLISHED = "2026-10-21";
  * consistently accurate, so bump this by hand when pages are actually
  * rewritten, not on every deploy.
  */
-export const CONTENT_UPDATED = "2026-10-23";
+export const CONTENT_UPDATED = "2026-12-28";
 
-/** When the /guides articles went up. CONTENT_UPDATED's rules apply if they are rewritten. */
+/** When the first /guides articles went up; later ones carry their own `published` date. */
 export const ARTICLES_PUBLISHED = "2026-10-31";
 
 /** The generated social card served from app/opengraph-image.tsx. */

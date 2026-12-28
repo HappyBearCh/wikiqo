@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FORMAT_HELP } from "@/lib/format-help";
 import { GUIDES, OTHER_STYLES } from "@/lib/formats";
 import { OG_BASE } from "@/lib/site";
 
@@ -43,6 +44,52 @@ export default function FormatsPage() {
           </li>
         ))}
       </ul>
+
+      <section className="mx-auto mt-16 max-w-3xl" aria-labelledby="compare">
+        <h2 id="compare" className="font-serif text-2xl font-bold tracking-tight">
+          How the styles differ on Wikipedia
+        </h2>
+        <p className="mt-2 leading-relaxed text-muted">
+          Every style wants the title, the revision date and a link. They disagree on what stands in for the
+          missing author, and on whether to say when you read the article.
+        </p>
+        <div className="mt-5 overflow-x-auto rounded-2xl border border-border">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-surface">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-semibold">Style</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Starts with</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Access date</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {GUIDES.map((g) => {
+                const compare = FORMAT_HELP[g.slug].compare;
+                return (
+                  compare && (
+                    <tr key={g.slug}>
+                      <td className="px-4 py-3">
+                        <Link href={`/formats/${g.slug}`} className="underline">
+                          {g.name}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3">{compare.first}</td>
+                      <td className="px-4 py-3">{compare.accessed}</td>
+                    </tr>
+                  )
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-sm text-muted">
+          More on{" "}
+          <Link href="/guides/wikipedia-citation-author-and-date" className="underline">
+            the author and date of a Wikipedia article
+          </Link>
+          .
+        </p>
+      </section>
 
       <section className="mx-auto mt-16 max-w-3xl" aria-labelledby="other">
         <h2 id="other" className="font-serif text-2xl font-bold tracking-tight">

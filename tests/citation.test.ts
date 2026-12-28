@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { articleUrl, buildCitations, parseWikipediaLink, permanentUrl, type ArticleInfo } from "@/lib/citation";
 import { ARTICLES, getArticle } from "@/lib/articles";
+import { FORMAT_HELP } from "@/lib/format-help";
 import { GUIDES, guideForCitation } from "@/lib/formats";
-import { sampleCitations } from "@/lib/sample";
+import { SAMPLE, sampleCitations } from "@/lib/sample";
 
 describe("parseWikipediaLink", () => {
   it.each([
@@ -148,7 +149,67 @@ describe("format guides", () => {
   });
 });
 
+describe("format help", () => {
+  // The sample revision (31 December 2024, 06:13 UTC) read on 15 January 2025.
+  const BLANKS: Record<string, string> = {
+    "Article title": "Moon",
+    "Permanent link": permanentUrl(SAMPLE),
+    "Link without https://": permanentUrl(SAMPLE).replace("https://", ""),
+    "No.": "1",
+    Year: "2024",
+    "HH:MM": "06:13",
+    "Year, Month Day": "2024, December 31",
+    "Month Day, Year": "December 31, 2024",
+    "Mon. Day, Year": "Dec. 31, 2024",
+    "Day Mon. Year": "31 Dec. 2024",
+    "Day Month Year": "31 December 2024",
+    "Year Mon Day": "2024 Dec 31",
+    "Month Day, Year read": "January 15, 2025",
+    "Mon. Day, Year read": "Jan. 15, 2025",
+    "Day Mon. Year read": "15 Jan. 2025",
+    "Day Month Year read": "15 January 2025",
+    "Year Mon Day read": "2025 Jan 15",
+    "YYYY-MM-DD read": "2025-01-15",
+  };
+
+  it("covers every guide with its own meta-length lead", () => {
+    expect(Object.keys(FORMAT_HELP).sort()).toEqual(GUIDES.map((g) => g.slug).sort());
+    const leads = Object.values(FORMAT_HELP).map((h) => h.lead);
+    expect(new Set(leads).size).toBe(leads.length);
+    for (const lead of leads) expect(lead.length, lead).toBeLessThanOrEqual(165);
+  });
+
+  it.each(GUIDES.filter((g) => FORMAT_HELP[g.slug].template).map((g) => [g.slug, g] as const))(
+    "%s: the template and comparison match the generator",
+    (slug, guide) => {
+      const { template, compare } = FORMAT_HELP[slug];
+      const id = guide.citationIds[0];
+      const permanent = buildCitations(SAMPLE, { permalink: true, accessed: new Date(2025, 0, 15) }).find((c) => c.id === id)!;
+      const live = buildCitations(SAMPLE, { permalink: false, accessed: new Date(2025, 0, 15) }).find((c) => c.id === id)!;
+
+      const html = template!
+        .replace(/[<>]/g, (c) => (c === "<" ? "&lt;" : "&gt;"))
+        .replace(/\{([^}]+)\}/g, (_, blank: string) => (BLANKS[blank] ?? `?${blank}?`).replace(/&/g, "&amp;"))
+        .replace(/\*([^*]+)\*/g, "<i>$1</i>");
+      expect(html).toBe(permanent.html);
+
+      const first = compare!.first === "Article title" ? "Moon" : compare!.first;
+      expect(permanent.text.replace(/^(\[1\]|\(1\)|1\.)? ?[“‘]?/, "").startsWith(first)).toBe(true);
+      const accessed = permanent.text.includes("2025") ? "Always" : live.text.includes("2025") ? "Live article only" : "Never";
+      expect(compare!.accessed).toBe(accessed);
+    },
+  );
+});
+
 describe("articles", () => {
+  it("matches the generator in the German example, apart from the translated title", () => {
+    const mond = { lang: "de", title: "Mond", revisionId: 250376565, revisionTimestamp: "2024-11-15T19:29:24Z" };
+    const example = getArticle("cite-wikipedia-in-another-language")!.sections.flatMap((s) => s.examples ?? [])[0];
+    expect(example.text.replace(" [Moon]", "").replace(/\*/g, "")).toBe(
+      buildCitations(mond, { permalink: true, accessed })[0].text,
+    );
+  });
+
   it("has unique slugs", () => {
     expect(new Set(ARTICLES.map((a) => a.slug)).size).toBe(ARTICLES.length);
   });

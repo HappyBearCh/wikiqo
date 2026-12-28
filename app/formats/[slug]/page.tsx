@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import CitationExample from "@/components/CitationExample";
 import CitationGenerator from "@/components/CitationGenerator";
 import { ARTICLES } from "@/lib/articles";
+import Marked from "@/components/Marked";
+import { FORMAT_HELP } from "@/lib/format-help";
 import { GUIDES, getGuide, inName, type FormatGuide } from "@/lib/formats";
 import { sampleCitations } from "@/lib/sample";
 import { CONTENT_UPDATED, GUIDES_PUBLISHED, OG_BASE, SITE_URL } from "@/lib/site";
@@ -16,13 +18,9 @@ export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
 }
 
-/**
- * Worded for how people search ("how to cite wikipedia in apa"), which is
- * what most visitors to a guide want; the style's background follows below.
- */
+/** Worded for how people search ("how to cite wikipedia in apa"); the style's background follows below. */
 const guideTitle = (guide: FormatGuide) => `How to cite Wikipedia in ${inName(guide)}, with examples`;
-const guideDescription = (guide: FormatGuide) =>
-  `How to cite a Wikipedia article in ${inName(guide)}: a worked example, what each part of the citation means, and a free generator that formats any article for you.`;
+const guideDescription = (guide: FormatGuide) => FORMAT_HELP[guide.slug].lead;
 
 export async function generateMetadata(props: PageProps<"/formats/[slug]">): Promise<Metadata> {
   const guide = getGuide((await props.params).slug);
@@ -47,6 +45,7 @@ export default async function FormatPage(props: PageProps<"/formats/[slug]">) {
   const guide = getGuide((await props.params).slug);
   if (!guide) notFound();
 
+  const help = FORMAT_HELP[guide.slug];
   const url = `${SITE_URL}/formats/${guide.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -101,14 +100,32 @@ export default async function FormatPage(props: PageProps<"/formats/[slug]">) {
           How to cite Wikipedia in {inName(guide)}
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted">
-          Paste any Wikipedia link to get a ready-to-copy {guide.name} citation, or
-          read on for a worked example, the rules behind each part, and the story of
-          the style itself.
+          {help.lead}
         </p>
 
         <div className="mt-8">
           <CitationGenerator formats={guide.citationIds} />
         </div>
+
+        {help.template && (
+          <section className="mt-14" aria-labelledby="template">
+            <h2 id="template" className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">
+              {guide.name} format for a Wikipedia article
+            </h2>
+            <p className="mt-2 text-muted">
+              Replace the underlined parts. “Read” marks the day you read the article; other dates are
+              those of the revision.
+            </p>
+            <p className="card mt-5 block break-words p-5 font-serif text-[1.0625rem] leading-relaxed">
+              <Marked text={help.template} />
+            </p>
+            <p className="mt-3 text-sm">
+              <Link href="/guides/wikipedia-permanent-link" className="underline">
+                How to find the permanent link
+              </Link>
+            </p>
+          </section>
+        )}
 
         <section className="mt-14" aria-labelledby="wikipedia">
           <h2 id="wikipedia" className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">
@@ -126,6 +143,17 @@ export default async function FormatPage(props: PageProps<"/formats/[slug]">) {
           <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed">
             {guide.wikipedia.map((point) => (
               <li key={point}>{point}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="mt-14" aria-labelledby="mistakes">
+          <h2 id="mistakes" className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">
+            Common mistakes
+          </h2>
+          <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed">
+            {help.mistakes.map((m) => (
+              <li key={m}>{m}</li>
             ))}
           </ul>
         </section>

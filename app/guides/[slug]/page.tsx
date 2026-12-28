@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ARTICLES, getArticle, type ArticleSection } from "@/lib/articles";
+import Marked from "@/components/Marked";
+import { ARTICLES, getArticle, publishedOn, type ArticleSection } from "@/lib/articles";
 import { GUIDES } from "@/lib/formats";
 import { sampleCitations } from "@/lib/sample";
-import { ARTICLES_PUBLISHED, OG_BASE, SITE_URL } from "@/lib/site";
+import { OG_BASE, SITE_URL } from "@/lib/site";
 import { ORGANIZATION_REF } from "@/lib/structured-data";
 
 /** Every article is known at build time; anything else is a 404. */
@@ -27,8 +28,8 @@ export async function generateMetadata(props: PageProps<"/guides/[slug]">): Prom
       url: `/guides/${article.slug}`,
       title: article.title,
       description: article.description,
-      publishedTime: ARTICLES_PUBLISHED,
-      modifiedTime: ARTICLES_PUBLISHED,
+      publishedTime: publishedOn(article),
+      modifiedTime: publishedOn(article),
     },
   };
 }
@@ -97,6 +98,14 @@ function Section({ section, id }: { section: ArticleSection; id: string }) {
           ))}
         </ul>
       )}
+      {section.examples?.map((example) => (
+        <figure key={example.label} className="card mt-4 p-5">
+          <figcaption className="text-sm font-semibold">{example.label}</figcaption>
+          <p className="mt-3 break-words font-serif text-[1.0625rem] leading-relaxed">
+            <Marked text={example.text} />
+          </p>
+        </figure>
+      ))}
       {section.inTextTable && <InTextTable />}
     </section>
   );
@@ -119,8 +128,8 @@ export default async function ArticlePage(props: PageProps<"/guides/[slug]">) {
         mainEntityOfPage: url,
         image: `${SITE_URL}/opengraph-image`,
         inLanguage: "en",
-        datePublished: ARTICLES_PUBLISHED,
-        dateModified: ARTICLES_PUBLISHED,
+        datePublished: publishedOn(article),
+        dateModified: publishedOn(article),
         author: ORGANIZATION_REF,
         publisher: ORGANIZATION_REF,
       },
@@ -188,6 +197,19 @@ export default async function ArticlePage(props: PageProps<"/guides/[slug]">) {
             ))}
           </ul>
         </section>
+
+        <nav aria-label="Formats" className="mt-12">
+          <h2 className="eyebrow">Cite Wikipedia in</h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {GUIDES.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/formats/${g.slug}`} className="chip">
+                  {g.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <nav aria-label="Related guides" className="mt-12 border-t border-border pt-8">
           <h2 className="eyebrow">Keep reading</h2>

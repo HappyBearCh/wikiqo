@@ -7,18 +7,24 @@
  * match lib/citation.ts, which is what the generator actually produces.
  */
 
+import { ARTICLES_PUBLISHED } from "@/lib/site";
+
 export type ArticleSection = {
   heading: string;
   paragraphs?: string[];
   /** A numbered procedure, shown after the paragraphs. */
   steps?: string[];
   points?: string[];
+  /** Worked references; `*asterisks*` are italics. */
+  examples?: { label: string; text: string }[];
   /** Shows the table of in-text forms, built from buildCitations(). */
   inTextTable?: boolean;
 };
 
 export type Article = {
   slug: string;
+  /** ISO date, for articles added after the first batch. */
+  published?: string;
   /** The page heading. */
   title: string;
   /** Shorter title for cards and links. */
@@ -311,9 +317,123 @@ export const ARTICLES: Article[] = [
     ],
     related: ["wikipedia-citation-author-and-date", "wikipedia-permanent-link"],
   },
+  {
+    slug: "cite-image-from-wikipedia",
+    published: "2026-12-28",
+    title: "How to cite an image from Wikipedia",
+    shortTitle: "Cite an image from Wikipedia",
+    description:
+      "How to cite a picture you found on Wikipedia: find its creator and licence, write the reference in APA or MLA, and add the credit line the licence asks for.",
+    answer:
+      "Cite the image's own page, usually on Wikimedia Commons, and not the article you saw it in. Name the person who made the image. If you reproduce it, you will usually also need a credit line with the creator and the licence.",
+    sections: [
+      {
+        heading: "Find out who made the image",
+        steps: [
+          "Click the image in the article, then open its details page. Most images live on Wikimedia Commons, at an address starting commons.wikimedia.org/wiki/File:.",
+          "Read the description there. It lists the author, the date, the source and the licence.",
+          "Check that the author is the creator. The person who uploaded a file may not be the one who made it, and the creator is the one to credit.",
+          "Copy the address of that page. A link to the bare image file doesn't show the author or licence.",
+        ],
+      },
+      {
+        heading: "An example in APA and MLA",
+        paragraphs: [
+          "The photograph of the full moon at commons.wikimedia.org/wiki/File:FullMoon2010.jpg was taken by Gregory H. Revera on 22 October 2010 and is licensed CC BY-SA 3.0. These references follow each style's general pattern for an image found online, with Wikimedia Commons as the website.",
+        ],
+        examples: [
+          { label: "APA, 7th edition", text: "Revera, G. H. (2010). *FullMoon2010* [Photograph]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg" },
+          { label: "MLA, 9th edition", text: "Revera, Gregory H. *FullMoon2010*. 2010. *Wikimedia Commons*, commons.wikimedia.org/wiki/File:FullMoon2010.jpg." },
+        ],
+      },
+      {
+        heading: "A citation is not the same as a credit line",
+        paragraphs: [
+          "A reference tells readers where the image came from. A licence sets the conditions for reusing it. If you only discuss an image, the reference is enough. If you put it in your essay, slides or website, you need to meet the licence as well.",
+          "Many images on Commons use a Creative Commons licence that requires credit. Put the credit next to the image, with the creator, the source and the licence, and link the licence if you can. If the author has said how they want to be credited, use their wording.",
+        ],
+        examples: [{ label: "Credit line", text: "Gregory H. Revera / Wikimedia Commons / CC BY-SA 3.0" }],
+      },
+      {
+        heading: "Things to check before you reuse it",
+        points: [
+          "Public domain images don't require credit, but Commons recommends giving it, and your teacher will still expect a source.",
+          "Some licences require you to share a modified version under a similar licence. Check this before you crop, recolour or combine images.",
+          "Not every image on Wikipedia is free. Some, such as logos and film posters, are hosted on Wikipedia itself under fair-use rules that may not cover your use.",
+          "If the author gives only a username, credit the username.",
+        ],
+      },
+    ],
+    sources: [
+      { label: "Wikimedia Commons: Reusing content outside Wikimedia", url: "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia" },
+      { label: "Wikimedia Commons: Credit line", url: "https://commons.wikimedia.org/wiki/Commons:Credit_line" },
+      { label: "University of Washington Libraries: citing images", url: "https://guides.lib.uw.edu/newimages/cite" },
+      { label: "Wikipedia: Non-free content", url: "https://en.wikipedia.org/wiki/Wikipedia:Non-free_content" },
+      { label: "The example image, by Gregory H. Revera", url: "https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg" },
+    ],
+    related: ["wikipedia-permanent-link", "find-sources-behind-wikipedia"],
+  },
+  {
+    slug: "cite-wikipedia-in-another-language",
+    published: "2026-12-28",
+    title: "How to cite a Wikipedia article in another language",
+    shortTitle: "Cite another language edition",
+    description:
+      "How to cite German, French, Spanish or any other Wikipedia: which title and link to use, when to add a translation, and what to do with quotations.",
+    answer:
+      "Cite the edition you actually read, with its own title and its own address, such as de.wikipedia.org. Add an English translation of the title in square brackets if your style asks for one. Don't swap in the English article, which is a different text.",
+    sections: [
+      {
+        heading: "Each language is a separate source",
+        paragraphs: [
+          "The German article on the Moon is not a translation of the English one. Each language edition is its own wiki, with its own article, page history and revision numbers, and a topic may be covered in one language and missing from another.",
+          "That is why a citation has to match what you read. If you took a fact from the German article and cite the English one, your reader may not find it there. The languages menu at the top of an article takes you to its counterparts, but each is a new source to cite.",
+        ],
+      },
+      {
+        heading: "An example from German Wikipedia",
+        paragraphs: [
+          "This is the German article “Mond” (Moon), in the revision saved on 15 November 2024. APA puts a translation of the title in square brackets after the original, and doesn't italicise it.",
+        ],
+        examples: [
+          { label: "APA, 7th edition", text: "Mond [Moon]. (2024, November 15). In *Wikipedia*. https://de.wikipedia.org/w/index.php?title=Mond&oldid=250376565" },
+        ],
+      },
+      {
+        heading: "How to do it",
+        steps: [
+          "Copy the link from the edition you read. The letters before .wikipedia.org are the language code.",
+          "Paste it into wikiqo. The citation keeps that edition's title, date and address.",
+          "Add the translated title yourself if your style wants one. wikiqo doesn't translate titles.",
+          "For a title in another script, such as Japanese or Arabic, check whether your style wants it written in Latin letters. APA does, followed by the translation in brackets.",
+        ],
+      },
+      {
+        heading: "If you quote or translate the text",
+        points: [
+          "Say whose translation it is. In MLA, for example, you can give the original wording as well and add “my trans.” in the parentheses.",
+          "Your browser's automatic translation is not the source. Cite the original article, and check an important passage with someone who reads the language.",
+          "Some Wikipedia articles began as translations of another edition. Look for a note about this in the page history or on the talk page, and follow the footnotes to the original sources.",
+        ],
+      },
+    ],
+    sources: [
+      { label: "Wikipedia: Help:Interlanguage links", url: "https://en.wikipedia.org/wiki/Help:Interlanguage_links" },
+      { label: "APA Style blog: citing works written in another language", url: "https://apastyle.apa.org/blog/citing-works-written-another-language" },
+      { label: "APA Style blog: transliterated titles in references", url: "https://apastyle.apa.org/blog/transliterated-titles-references" },
+      { label: "Seneca Polytechnic Library: translations in MLA", url: "https://library.senecapolytechnic.ca/mla/translations" },
+      { label: "The example article, on German Wikipedia", url: "https://de.wikipedia.org/w/index.php?title=Mond&oldid=250376565" },
+    ],
+    related: ["wikipedia-permanent-link", "wikipedia-citation-author-and-date"],
+  },
 ];
 
 const BY_SLUG = new Map(ARTICLES.map((a) => [a.slug, a]));
+
+export const publishedOn = (article: Article) => article.published ?? ARTICLES_PUBLISHED;
+
+/** When the newest article went up, which is when the /guides index last changed. */
+export const LATEST_ARTICLE = ARTICLES.map(publishedOn).sort().at(-1)!;
 
 export function getArticle(slug: string): Article | undefined {
   return BY_SLUG.get(slug);

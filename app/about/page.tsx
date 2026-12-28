@@ -40,6 +40,17 @@ export default function AboutPage() {
           Nothing passes through our servers.
         </p>
 
+        <h2>How the formats are checked</h2>
+        <p>
+          Each format follows the published rules of its style, and its{" "}
+          <Link href="/formats">guide</Link> lists the sources used. Automated
+          tests compare the generator&rsquo;s output with worked references, and
+          the templates in the guides are tested against the generator, so the
+          advice and the tool agree. Where a style leaves room for
+          interpretation, the guide says which reading wikiqo follows. Your
+          teacher&rsquo;s or publisher&rsquo;s own rules always come first.
+        </p>
+
         <h2>Why a permanent link</h2>
         <p>
           A Wikipedia article is a moving target. Citing the revision you

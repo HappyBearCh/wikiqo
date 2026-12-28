@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { ARTICLES } from "@/lib/articles";
+import { ARTICLES, LATEST_ARTICLE, publishedOn } from "@/lib/articles";
 import { GUIDES } from "@/lib/formats";
-import { ARTICLES_PUBLISHED, CONTENT_UPDATED as LAST_UPDATED, SITE_URL } from "@/lib/site";
+import { CONTENT_UPDATED as LAST_UPDATED, SITE_URL } from "@/lib/site";
 
 /**
  * The generator, About, the citation-format guides and the how-to articles. Removed URLs
- * (/wikiqorgi, /wiki/, /search) are redirected in next.config.ts and are
+ * (/wikiqorgi, /search, and /wiki/, which redirects to Wikipedia) are
  * deliberately not listed.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -19,10 +19,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: 0.6,
     })),
-    { url: `${SITE_URL}/guides`, lastModified: ARTICLES_PUBLISHED, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/guides`, lastModified: LATEST_ARTICLE, changeFrequency: "monthly", priority: 0.7 },
     ...ARTICLES.map((a) => ({
       url: `${SITE_URL}/guides/${a.slug}`,
-      lastModified: ARTICLES_PUBLISHED,
+      lastModified: publishedOn(a),
       changeFrequency: "yearly" as const,
       priority: 0.6,
     })),
